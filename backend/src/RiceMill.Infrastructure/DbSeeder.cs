@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using RiceMill.Application.Common;
 using RiceMill.Domain;
 
@@ -8,7 +9,17 @@ public static class DbSeeder
 {
     public static async Task SeedAsync(AppDbContext db, IPasswordHasher hasher, string? adminEmail, string? adminPassword)
     {
-        await db.Database.EnsureCreatedAsync();
+        var creator = db.Database.GetService<Microsoft.EntityFrameworkCore.Storage.IRelationalDatabaseCreator>();
+        if (!await creator.ExistsAsync())
+            await creator.CreateAsync();
+        try
+        {
+            await db.Users.AnyAsync();
+        }
+        catch
+        {
+            await creator.CreateTablesAsync();
+        }
 
         var email = (adminEmail ?? "admin@ricemill.local").Trim().ToLowerInvariant();
         if (!await db.Users.AnyAsync(u => u.Email == email))
