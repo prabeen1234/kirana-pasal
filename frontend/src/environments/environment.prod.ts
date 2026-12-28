@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://YOUR_RENDER_API_URL',
+  apiUrl: 'https://kirana-pasal-api.onrender.com',
   googleClientId: ''
 };
