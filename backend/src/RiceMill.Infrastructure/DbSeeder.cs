@@ -8,7 +8,7 @@ public static class DbSeeder
 {
     public static async Task SeedAsync(AppDbContext db, IPasswordHasher hasher, string? adminEmail, string? adminPassword)
     {
-        await db.Database.MigrateAsync();
+        await db.Database.EnsureCreatedAsync();
 
         var email = (adminEmail ?? "admin@ricemill.local").Trim().ToLowerInvariant();
         if (!await db.Users.AnyAsync(u => u.Email == email))
