@@ -39,6 +39,15 @@ export class ApiService {
     fd.append('file', file);
     return this.http.post<Record<string, string>>(`${this.base}/api/admin/settings/logo`, fd);
   }
+  adminProducts() { return this.http.get<ProductDto[]>(`${this.base}/api/admin/products`); }
+  adminUploadProductImage(productId: string, file: File) {
+    const fd = new FormData();
+    fd.append('file', file);
+    return this.http.post<ProductDto>(`${this.base}/api/admin/products/${productId}/image`, fd);
+  }
+  adminRestock(productId: string, changeKg: number, reason: string) {
+    return this.http.post<ProductDto>(`${this.base}/api/admin/products/${productId}/restock`, { changeKg, reason });
+  }
   uploadReceipt(file: File, orderId?: string) {
     const fd = new FormData();
     fd.append('file', file);

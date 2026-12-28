@@ -37,6 +37,11 @@ export class AuthService {
       .pipe(tap(r => this.store(r)));
   }
 
+  googleLogin(idToken: string) {
+    return this.http.post<AuthResponse>(`${environment.apiUrl}/api/auth/google`, { idToken }, { withCredentials: true })
+      .pipe(tap(r => this.store(r)));
+  }
+
   resendOtp(email: string, purpose: number) {
     return this.http.post(`${environment.apiUrl}/api/auth/resend-otp`, { email, purpose });
   }
