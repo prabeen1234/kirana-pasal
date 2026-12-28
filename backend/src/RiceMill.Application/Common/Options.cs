@@ -28,6 +28,8 @@ public class SmtpOptions
     public bool UseStartTls { get; set; } = true;
     public string FromEmail { get; set; } = "no-reply@ricemill.local";
     public string FromName { get; set; } = "Rice Mill";
+    /// <summary>When set, emails are sent via Resend HTTPS API (works on Render Free tier where SMTP ports are blocked).</summary>
+    public string? ResendApiKey { get; set; }
     /// <summary>When Host is empty, emails are written as .eml files here (dev).</summary>
     public string PickupDirectory { get; set; } = "mail-outbox";
 }

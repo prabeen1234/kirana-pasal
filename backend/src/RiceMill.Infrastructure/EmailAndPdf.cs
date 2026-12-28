@@ -17,6 +17,27 @@ public class MailKitEmailService(IOptions<SmtpOptions> options, ILogger<MailKitE
 
     public async Task SendAsync(EmailMessage message, CancellationToken ct = default)
     {
+        if (!string.IsNullOrWhiteSpace(_o.ResendApiKey))
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _o.ResendApiKey);
+            var payload = new
+            {
+                from = $"{_o.FromName} <{_o.FromEmail}>",
+                to = new[] { message.To },
+                subject = message.Subject,
+                html = message.HtmlBody,
+                attachments = message.Attachments?.Select(a => new { filename = a.FileName, content = Convert.ToBase64String(a.Content) }).ToArray()
+            };
+            using var resp = await http.PostAsync("https://api.resend.com/emails",
+                new StringContent(System.Text.Json.JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json"), ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode)
+                throw new InvalidOperationException($"Resend API failed ({(int)resp.StatusCode}): {body}");
+            log.LogInformation("Sent email via Resend to {To} (Subject: {Subject})", message.To, message.Subject);
+            return;
+        }
+
         var mime = new MimeMessage();
         mime.From.Add(new MailboxAddress(_o.FromName, _o.FromEmail));
         mime.To.Add(new MailboxAddress(message.ToName, message.To));
